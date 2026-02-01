@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Black Beauty Knowledge Quest</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        #quiz-container {
+            background-color: white;
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-top: 8px solid #4a3728;
+        }
+        h1 { color: #4a3728; text-align: center; }
+        .question { font-size: 1.2em; margin-bottom: 20px; font-weight: bold; color: #333; }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+        .options button:hover { background-color: #e9ecef; border-color: #4a3728; }
+        .options button.correct { background-color: #d4edda; border-color: #28a745; color: #155724; }
+        .options button.wrong { background-color: #f8d7da; border-color: #dc3545; color: #721c24; }
+        #score-board { text-align: center; font-size: 1.1em; margin-top: 20px; color: #666; }
+        #feedback { margin-top: 15px; padding: 10px; border-radius: 5px; text-align: center; font-weight: bold; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Black Beauty: Comprehensive Quiz</h1>
+    <div id="quiz-ui">
+        <div id="question-text" class="question"></div>
+        <div id="options-container" class="options"></div>
+        <div id="feedback" class="hidden"></div>
+        <div id="score-board">Question <span id="current-q">1</span> of 10</div>
+    </div>
+    <div id="final-screen" class="hidden">
+        <h2>Quiz Complete!</h2>
+        <p id="final-score-text"></p>
+        <button onclick="location.reload()" style="padding: 10px 20px; background: #4a3728; color: white; border: none; border-radius: 5px; cursor: pointer;">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            q: "What was the primary lesson Black Beauty’s mother, Duchess, taught him as a young colt?",
+            o: ["To run faster than the other horses", "To grow up gentle and good and never kick or bite", "To fear all humans because they are cruel", "To only work for wealthy masters"],
+            a: 1
+        },
+        {
+            q: "What did the 'breaking in' process for Beauty involve when he turned four?",
+            o: ["Learning to live in the wild", "Wearing a saddle, a bridle with a steel bit, and iron shoes", "Being forced to pull a heavy plow immediately", "Learning to ignore his mother’s advice"],
+            a: 1
+        },
+        {
+            q: "Why did the chestnut mare, Ginger, have a habit of biting and snapping?",
+            o: ["She was naturally aggressive", "She had been treated harshly in the past", "She was jealous of Black Beauty", "She did not like the food at Birtwick Park"],
+            a: 1
+        },
+        {
+            q: "What mistake did young Joe Green make that nearly caused Beauty’s death?",
+            o: ["He forgot to lock the stable door", "He gave Beauty cold water to drink while he was hot", "He used a heavy whip on Beauty", "He forgot to feed him for two days"],
+            a: 1
+        },
+        {
+            q: "What was the 'check rein,' used at Earlshall, primarily designed for?",
+            o: ["To help the horse breathe easier", "To keep the horses' heads high for fashion", "To make the horse run faster during races", "To prevent the horse from eating grass"],
+            a: 1
+        },
+        {
+            q: "Why was Beauty considered 'no longer fit for a gentleman’s stable' after his time with Reuben Smith?",
+            o: ["He became too old to work", "He developed a mean temperament", "He suffered blemished knees after a fall", "He lost his ability to whinny"],
+            a: 2
+        },
+        {
+            q: "Which character is described as a 'real gentleman' who gave his horses Sundays as a day of rest?",
+            o: ["Squire Gordon", "Nicholas Skinner", "Jerry Barker", "Farmer Thorogood"],
+            a: 2
+        },
+        {
+            q: "What was the background of Beauty’s companion, Captain, in London?",
+            o: ["He was a former circus horse", "He was an old war horse who served in the Crimean War", "He had always lived in the London streets", "He was Duchess’s brother"],
+            a: 1
+        },
+        {
+            q: "Who was responsible for nursing Beauty back to health after he collapsed under Nicholas Skinner?",
+            o: ["Joe Green", "Jerry Barker's family", "Farmer Thorogood and his grandson Willie", "Three kind ladies"],
+            a: 2
+        },
+        {
+            q: "How did Joe Green finally recognize Black Beauty at his last home?",
+            o: ["By the sound of his whinny", "By a specific scar on his leg", "By the white 'threepenny bit' patch on his back", "By the way he pulled a carriage"],
+            a: 2
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question-text');
+    const optionsEl = document.getElementById('options-container');
+    const currentQEl = document.getElementById('current-q');
+    const feedbackEl = document.getElementById('feedback');
+    const quizUI = document.getElementById('quiz-ui');
+    const finalScreen = document.getElementById('final-screen');
+
+    function loadQuestion() {
+        const data = quizData[currentQuestion];
+        questionEl.innerText = data.q;
+        optionsEl.innerHTML = '';
+        feedbackEl.classList.add('hidden');
+        currentQEl.innerText = currentQuestion + 1;
+
+        data.o.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(index);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected) {
+        const correct = quizData[currentQuestion].a;
+        const buttons = optionsEl.getElementsByTagName('button');
+        
+        for(let btn of buttons) btn.disabled = true;
+
+        if (selected === correct) {
+            buttons[selected].classList.add('correct');
+            feedbackEl.innerText = "Correct!";
+            feedbackEl.style.color = "#28a745";
+            score++;
+        } else {
+            buttons[selected].classList.add('wrong');
+            buttons[correct].classList.add('correct');
+            feedbackEl.innerText = "Incorrect.";
+            feedbackEl.style.color = "#dc3545";
+        }
+        
+        feedbackEl.classList.remove('hidden');
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalScore();
+            }
+        }, 1500);
+    }
+
+    function showFinalScore() {
+        quizUI.classList.add('hidden');
+        finalScreen.classList.remove('hidden');
+        document.getElementById('final-score-text').innerText = `You scored ${score} out of 10!`;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
