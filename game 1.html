@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Beauty: The Path of Kindness</title>
+    <style>
+        body { font-family: 'Georgia', serif; background-color: #fdf6e3; color: #5d4037; display: flex; justify-content: center; padding: 20px; }
+        #game-box { background: white; width: 100%; max-width: 650px; padding: 25px; border: 3px solid #8d6e63; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        h1 { text-align: center; color: #3e2723; border-bottom: 2px solid #8d6e63; padding-bottom: 10px; }
+        .question { font-size: 1.2em; margin-bottom: 20px; font-weight: bold; }
+        .options { display: grid; gap: 10px; }
+        button { padding: 12px; background-color: #efebe9; border: 1px solid #8d6e63; border-radius: 8px; cursor: pointer; font-size: 1em; text-align: left; transition: 0.3s; }
+        button:hover { background-color: #d7ccc8; }
+        .feedback { margin-top: 20px; font-weight: bold; text-align: center; padding: 10px; border-radius: 5px; }
+        .correct { background-color: #c8e6c9; color: #2e7d32; }
+        .wrong { background-color: #ffcdd2; color: #c62828; }
+        #score-area { text-align: center; margin-top: 20px; font-size: 0.9em; color: #795548; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <h1>Black Beauty Knowledge Quest</h1>
+    <div id="quiz-container">
+        <div id="question-text" class="question"></div>
+        <div id="options-container" class="options"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <div id="score-area">Question <span id="q-num">1</span> / 15</div>
+    </div>
+    <div id="final-screen" class="hidden" style="text-align:center;">
+        <h2>Quest Complete!</h2>
+        <p id="final-result"></p>
+        <button onclick="location.reload()" style="background:#8d6e63; color:white; text-align:center;">Re-run the Journey</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // 10 MCQs
+        { q: "Why did Anna Sewell decide to write stories about kindness to horses?", o: ["She wanted to be famous", "She read an essay about animals and wanted to help them", "She was a horse trainer", "Her father told her to"], a: 1 },
+        { q: "What was Black Beauty's name when he was a young colt?", o: ["Merrylegs", "Captain", "Darkie", "Old Crony"], a: 2 },
+        { q: "What physical markings did Beauty have on his black coat?", o: ["One white foot and a white star", "Four white socks", "A grey mane", "A brown tail"], a: 0 },
+        { q: "What is a 'check rein' according to the sources?", o: ["A strap to help horses run faster", "A cruel fashion strap that keeps a horse's head very high", "A type of saddle", "A blanket for winter"], a: 1 },
+        { q: "Who was the 'cheerful grey pony' at Birtwick Park?", o: ["Ginger", "Captain", "Darkie", "Merrylegs"], a: 3 },
+        { q: "What mistake did Joe Green make when Beauty was 'tired and wet'?", o: ["He hit him with a whip", "He did not give him corn", "He did not put a warm blanket on him", "He forgot to lock the stable"], a: 2 },
+        { q: "How did Reuben Smith 'ruin' Black Beauty?", o: ["He fed him the wrong food", "He rode him at night over big stones, causing him to fall on his knees", "He sold him to a cruel master", "He didn't clean his coat"], a: 1 },
+        { q: "Which character was an army horse who fought in the Crimean War?", o: ["Ginger", "Captain", "Jack", "Rob Roy"], a: 1 },
+        { q: "How much did Mr. Thoroughgood pay to save Beauty at the sale?", o: ["Two pounds", "Ten pounds", "Five pounds", "One pound"], a: 2 },
+        { q: "How did Joe Green finally recognize Beauty at the end of the story?", o: ["By his whinny", "By his white foot and white star", "By his ruined knees", "By his smell"], a: 1 },
+        
+        // 5 True/False
+        { q: "True or False: Anna Sewell wrote Black Beauty when she was a young girl.", o: ["True", "False"], a: 1 },
+        { q: "True or False: Squire Gordon and John the coachman never used a whip on their horses.", o: ["True", "False"], a: 0 },
+        { q: "True or False: Ginger eventually died after being treated cruelly as a cab horse.", o: ["True", "False"], a: 0 },
+        { q: "True or False: Jerry Barker was an unkind driver who made Beauty work on Sundays.", o: ["True", "False"], a: 1 },
+        { q: "True or False: At the end of his life, Black Beauty was reunited with his old friend Merrylegs.", o: ["True", "False"], a: 0 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const qText = document.getElementById('question-text');
+    const oCont = document.getElementById('options-container');
+    const fBack = document.getElementById('feedback');
+    const qNum = document.getElementById('q-num');
+
+    function loadQ() {
+        fBack.classList.add('hidden');
+        const data = quizData[currentQ];
+        qText.innerText = data.q;
+        oCont.innerHTML = '';
+        qNum.innerText = currentQ + 1;
+
+        data.o.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkA(i);
+            oCont.appendChild(btn);
+        });
+    }
+
+    function checkA(idx) {
+        const correct = quizData[currentQ].a;
+        const btns = oCont.getElementsByTagName('button');
+        for(let b of btns) b.disabled = true;
+
+        fBack.classList.remove('hidden');
+        if(idx === correct) {
+            score++;
+            fBack.innerText = "Correct! Well done.";
+            fBack.className = "feedback correct";
+        } else {
+            fBack.innerText = "Incorrect. Remember the lessons in the sources.";
+            fBack.className = "feedback wrong";
+        }
+
+        setTimeout(() => {
+            currentQ++;
+            if(currentQ < quizData.length) {
+                loadQ();
+            } else {
+                showEnd();
+            }
+        }, 1800);
+    }
+
+    function showEnd() {
+        document.getElementById('quiz-container').classList.add('hidden');
+        const final = document.getElementById('final-screen');
+        final.classList.remove('hidden');
+        document.getElementById('final-result').innerText = `You correctly answered ${score} out of 15 questions!`;
+    }
+
+    loadQ();
+</script>
+</body>
+</html>
